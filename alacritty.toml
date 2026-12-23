@@ -3,7 +3,7 @@ shell = { program = "pwsh", args = ["-NoLogo"] }
 
 [font]
 normal = {family = "JetBrainsMono Nerd Font", style = "Regular"}
-size = 12.5
+size = 14
 
 [keyboard]
 bindings = [
