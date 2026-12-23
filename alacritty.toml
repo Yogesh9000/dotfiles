@@ -1,5 +1,3 @@
-[env]
-
 [terminal]
 shell = { program = "pwsh", args = ["-NoLogo"] }
 
