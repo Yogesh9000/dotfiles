@@ -155,3 +155,7 @@ Notes: `treesit-explore-mode' can be very useful to see where you're at in the t
 
 ;; enable horizontal 'h'/'l' motion in magit buffers
 (setq evil-collection-magit-want-horizontal-movement t)
+
+;; use delta.exe for showing diff in magit diff
+(use-package magit-delta
+  :hook (magit-mode . magit-delta-mode))
