@@ -1,5 +1,11 @@
 [init]
 	defaultBranch = main
+
 [user]
 	email = yogesh952003@gmail.com
 	name = Yogesh Rathod
+
+# Bypass specialized OAuth browser logins and use standard HTTP Basic authentication
+# for codeberg
+[credential "https://codeberg.org"]
+	provider = generic
