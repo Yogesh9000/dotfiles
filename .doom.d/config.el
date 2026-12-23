@@ -1,15 +1,11 @@
 ;;; $DOOMDIR/config.el -*- lexical-binding: t; -*-
 
-;; Place your private configuration here! Remember, you do not need to run 'doom
-;; sync' after modifying this file!
+;; * GENERAL CONFIG OPTIONS *
 
-
-;; Some functionality uses this to identify you, e.g. GPG configuration, email
-;; clients, file templates and snippets. It is optional.
 (setq user-full-name "Yogesh Rathod"
       user-mail-address "yogesh952003@gmail.com")
 
-(setq doom-font (font-spec :family "JetBrainsMono NF" :size 24 :weight 'regular))
+(setq doom-font (font-spec :family "JetBrainsMono NF" :size 32 :weight 'regular))
 
 ;; There are two ways to load a theme. Both assume the theme is installed and
 ;; available. You can either set `doom-theme' or manually load a theme with the
@@ -20,27 +16,53 @@
 ;; numbers are disabled. For relative line numbers, set this to `relative'.
 (setq display-line-numbers-type t)
 
+;; don't ask do you want to quit emacs
+(setq confirm-kill-emacs nil)
+
 ;; If you use `org' and don't want your org files in the default location below,
 ;; change `org-directory'. It must be set before org loads!
 (setq org-directory "~/org/")
 
-;; set shell to powershell 7
-;; (setq shell-file-name "pwsh"
-;;       explicit-shell-file-name "pwsh"
-;;       explicit-pwsh-args '("-NoLogo")
-;;       shell-command-switch "-Command")
-;; set the environment variable for sub-processes
-;; (setenv "SHELL" shell-file-name)
-;; run vsdev when running M-x compile
-;; (defun my/compile-in-pwsh (orig-fn command &rest args)
-;;   "Run COMMAND through pwsh with the VS dev environment loaded."
-;;   (let ((shell-file-name (or (executable-find "pwsh.exe") "pwsh.exe"))
-;;         (shell-command-switch "-Command")
-;;         (command (if (string-prefix-p "vsdev;" command)
-;;                      command
-;;                    (concat "vsdev; " command))))
-;;     (apply orig-fn command args)))
-;; (advice-add 'compilation-start :around #'my/compile-in-pwsh)
+;; set grep command to ripgrep (rg)
+(when (executable-find "rg")
+  (setq grep-command "rg --vimgrep . -e "))
+
+;; swap keybind for find-file and projectile-find-file
+(map! :leader :desc "Open dired" "o d" #'dired-jump)
+(map! :leader :desc "Debug" "o -" #'debug)
+
+;; dont start new workspace when opening emacsclient
+(after! persp-mode
+  (setq persp-emacsclient-init-frame-behaviour-override -1))
+
+;; don't cache file names for find-files and stuff
+(after! projectile
+  (setq projectile-enable-caching nil))
+
+;; list directories first in dired
+(after! dired
+  (setq ls-lisp-dirs-first t           ;; list directores first
+        ls-lisp-ignore-case t          ;; ignore case
+        ls-lisp-UCA-like-collation nil ;; don't ignore leading '.' when sorting files and directores
+        ))
+
+;; move next expression in paren/bracket
+(map! :n "g)" #'sp-forward-slurp-sexp
+      :n "g(" #'sp-backward-slurp-sexp)
+
+(map! :leader :desc "consult-fd" "s f" #'+vertico/consult-fd-or-find)
+
+;; * LSP OPTIONS *
+
+;; disable lsp by default when opening a file
+(advice-add #'lsp! :override #'ignore)
+
+;; don't italicize function/method names
+(custom-set-faces!
+  '(font-lock-function-name-face :slant normal)
+  '(font-lock-function-call-face :slant normal)
+  '(font-lock-method-name-face :slant normal)
+  '(font-lock-method-call-face :slant normal))
 
 ;; eglot performance improvements
 ;; https://www.jamescherti.com/emacs-eglot-performance/
@@ -69,40 +91,13 @@
               (setq-local eldoc-documentation-functions
                           (remq 'eglot-signature-eldoc-function eldoc-documentation-functions)))))
 
-;; need to manually add keymaps for textobject
-;; will probably remove this once it's fixed in doom emacs upstream
-(use-package! evil-textobj-tree-sitter
-  :after evil
-  :config
-  (map! :textobj "C" #'evilnc-inner-commenter #'evilnc-outer-commenter
-        :textobj "f"
-        (evil-textobj-tree-sitter-get-textobj "function.inner")
-        (evil-textobj-tree-sitter-get-textobj "function.outer")
-        :textobj "c"
-        (evil-textobj-tree-sitter-get-textobj "class.inner")
-        (evil-textobj-tree-sitter-get-textobj "class.outer")))
-
-;; don't ask do you want to quit emacs
-(setq confirm-kill-emacs nil)
-
-;; don't italicize function/method names
-(custom-set-faces!
-  '(font-lock-function-name-face :slant normal)
-  '(font-lock-function-call-face :slant normal)
-  '(font-lock-method-name-face :slant normal)
-  '(font-lock-method-call-face :slant normal))
-
-;; disable lsp by default when opening a file
-(advice-add #'lsp! :override #'ignore)
-
-;; set grep command to ripgrep (rg)
-(setq grep-command "rg --vimgrep . -e ")
-
 ;; disable dumb flycheck checkers for c/c++ files
 (after! flycheck
   (setq-default flycheck-disabled-checkers
                 (append '(c/c++-clang c/c++-gcc c/c++-cppcheck)
                         (default-value 'flycheck-disabled-checkers))))
+
+;; * Treesitter Options *
 
 ;; fix c++-ts-mode indentation issues
 (defun my--c-ts-leading-preproc-p (node parent &rest _)
@@ -143,17 +138,20 @@ Notes: `treesit-explore-mode' can be very useful to see where you're at in the t
 (add-hook 'c-ts-mode-hook #'my--c-ts-add-indent-rules)
 (add-hook 'c++-ts-mode-hook #'my--c-ts-add-indent-rules)
 
-;; this variable is needed by package aphelia for some reason
-;; aphelia is installed when doom's module (formate +onsave) is enabled
-(setq-default c-basic-offset 2)
+;; need to manually add keymaps for textobject
+;; will probably remove this once it's fixed in doom emacs upstream
+(use-package! evil-textobj-tree-sitter
+  :after evil
+  :config
+  (map! :textobj "C" #'evilnc-inner-commenter #'evilnc-outer-commenter
+        :textobj "f"
+        (evil-textobj-tree-sitter-get-textobj "function.inner")
+        (evil-textobj-tree-sitter-get-textobj "function.outer")
+        :textobj "c"
+        (evil-textobj-tree-sitter-get-textobj "class.inner")
+        (evil-textobj-tree-sitter-get-textobj "class.outer")))
 
-;; don't cache file names for find-files and stuff
-(after! projectile
-  (setq projectile-enable-caching nil))
+;; * Magit Options *
 
-(map! :leader :desc "Open dired" "o d" #'dired-jump)
-(map! :leader :desc "Open dired" "o -" #'debug)
-
-;; dont start new workspace when opening emacsclient
-(after! persp-mode
-  (setq persp-emacsclient-init-frame-behaviour-override -1))
+;; enable horizontal 'h'/'l' motion in magit buffers
+(setq evil-collection-magit-want-horizontal-movement t)
