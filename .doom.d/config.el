@@ -52,6 +52,11 @@
 
 (map! :leader :desc "consult-fd" "s f" #'+vertico/consult-fd-or-find)
 
+;; manually set the find exe path for projects.el
+;; otherwise it defaults to find windows cli which
+;; has different api
+(setq find-program "C:/PROGRA~1/Git/usr/bin/find.exe")
+
 ;; * LSP OPTIONS *
 
 ;; disable lsp by default when opening a file
