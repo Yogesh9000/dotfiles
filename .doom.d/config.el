@@ -164,3 +164,7 @@ Notes: `treesit-explore-mode' can be very useful to see where you're at in the t
 ;; use delta.exe for showing diff in magit diff
 (use-package magit-delta
   :hook (magit-mode . magit-delta-mode))
+
+;; * TEMP *
+
+(load! "lisp/msvc-env")
