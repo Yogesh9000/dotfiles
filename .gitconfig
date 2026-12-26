@@ -5,6 +5,9 @@
 	email = yogesh952003@gmail.com
 	name = Yogesh Rathod
 
+[core]
+	sshCommand = C:/Windows/System32/OpenSSH/ssh.exe
+
 # Bypass specialized OAuth browser logins and use standard HTTP Basic authentication
 # for codeberg
 [credential "https://codeberg.org"]
