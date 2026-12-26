@@ -57,6 +57,11 @@
 ;; has different api
 (setq find-program "C:/PROGRA~1/Git/usr/bin/find.exe")
 
+(use-package ghostel
+  :config
+  (when (executable-find "pwsh")
+      (setq ghostel-shell '("pwsh" "-NoLogo"))))
+
 ;; * LSP OPTIONS *
 
 ;; disable lsp by default when opening a file
