@@ -41,6 +41,7 @@
 
 ;; list directories first in dired
 (after! dired
+  (remove-hook 'dired-mode-hook #'dired-omit-mode)
   (setq ls-lisp-dirs-first t           ;; list directores first
         ls-lisp-ignore-case t          ;; ignore case
         ls-lisp-UCA-like-collation nil ;; don't ignore leading '.' when sorting files and directores
