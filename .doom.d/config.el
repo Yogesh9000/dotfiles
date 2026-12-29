@@ -19,6 +19,11 @@
 ;; don't ask do you want to quit emacs
 (setq confirm-kill-emacs nil)
 
+;; don't show recentf message
+;; this still does not hide "Cleaning up the recentf list...done (x removed)"
+(after! recentf
+  (setq recentf-show-messages nil))
+
 ;; If you use `org' and don't want your org files in the default location below,
 ;; change `org-directory'. It must be set before org loads!
 (setq org-directory "~/org/")
