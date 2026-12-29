@@ -53,5 +53,4 @@
 ;; (unpin! t)
 
 (package! evil-textobj-tree-sitter)
-(package! doom-snippets :ignore t) ;; disable doom snippets
 (package! magit-delta)
