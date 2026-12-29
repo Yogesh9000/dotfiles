@@ -57,7 +57,7 @@
 ;; has different api
 (setq find-program "C:/PROGRA~1/Git/usr/bin/find.exe")
 
-(use-package ghostel
+(use-package! ghostel
   :config
   (when (executable-find "pwsh")
       (setq ghostel-shell '("pwsh" "-NoLogo"))))
@@ -171,10 +171,11 @@ Notes: `treesit-explore-mode' can be very useful to see where you're at in the t
 ;; * Magit Options *
 
 ;; enable horizontal 'h'/'l' motion in magit buffers
-(setq evil-collection-magit-want-horizontal-movement t)
+(after! evil-collection
+  (setq evil-collection-magit-want-horizontal-movement t))
 
 ;; use delta.exe for showing diff in magit diff
-(use-package magit-delta
+(use-package! magit-delta
   :hook (magit-mode . magit-delta-mode))
 
 ;; * TEMP *
