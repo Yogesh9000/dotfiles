@@ -107,6 +107,10 @@
                 (append '(c/c++-clang c/c++-gcc c/c++-cppcheck)
                         (default-value 'flycheck-disabled-checkers))))
 
+(after! dabbrev
+  ;; preserve selection case when expanding
+  (setq dabbrev-case-replace nil))
+
 ;; * Treesitter Options *
 
 ;; fix c++-ts-mode indentation issues
@@ -147,6 +151,9 @@ Notes: `treesit-explore-mode' can be very useful to see where you're at in the t
 ;; append the custom indent rules to c-ts-mode-hook and c++-ts-mode-hook
 (add-hook 'c-ts-mode-hook #'my--c-ts-add-indent-rules)
 (add-hook 'c++-ts-mode-hook #'my--c-ts-add-indent-rules)
+;; enable yas c++-mode snippets in c++-ts-mode
+(add-hook 'c++-ts-mode-hook
+          (lambda () (yas-activate-extra-mode 'c++-mode)))
 
 ;; need to manually add keymaps for textobject
 ;; will probably remove this once it's fixed in doom emacs upstream
